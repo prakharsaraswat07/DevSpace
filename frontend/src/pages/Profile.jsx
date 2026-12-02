@@ -1,0 +1,8 @@
+import { useEffect,useState } from 'react'; import { useParams,Link } from 'react-router-dom'; import { MapPin,Link as LinkIcon,CalendarDays } from 'lucide-react'; import api from '../api'; import RepoCard from '../components/RepoCard';
+export default function Profile(){
+ const {username}=useParams();const [data,setData]=useState(null);const [err,setErr]=useState('');
+ useEffect(()=>{api.get(`/users/${username}`).then(r=>setData(r.data)).catch(e=>setErr(e.response?.data?.message||'User not found'))},[username]);
+ if(err)return <main className="container page"><div className="alert">{err}</div></main>;if(!data)return <div className="loading">Loading profile…</div>;
+ const {user,repositories}=data;
+ return <main className="container page profile-layout"><aside className="profile-side"><div className="big-avatar">{user.username[0].toUpperCase()}</div><h1>{user.name}</h1><p className="muted">@{user.username}</p>{user.bio&&<p>{user.bio}</p>}{user.location&&<div className="side-item"><MapPin size={15}/>{user.location}</div>}{user.website&&<div className="side-item"><LinkIcon size={15}/><a href={user.website.startsWith('http')?user.website:`https://${user.website}`} target="_blank" rel="noreferrer">{user.website}</a></div>}<div className="side-item"><CalendarDays size={15}/> Joined {new Date(user.joined).toLocaleDateString()}</div></aside><section><div className="section-heading"><div><h2>Repositories <span className="pill">{repositories.length}</span></h2><p className="muted">Public projects by @{user.username}</p></div></div>{repositories.length?<div className="repo-list">{repositories.map(r=><RepoCard key={r._id} repo={r}/>)}</div>:<div className="empty">No public repositories yet.</div>}</section></main>;
+}
